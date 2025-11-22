@@ -6,6 +6,7 @@ import { SessionManager } from './session';
 import { FocusGraph } from './graph';
 import { ObjectDetector } from './object-detector';
 import { TimelineGraph } from './timeline';
+import { generateFocusPlan } from './coach';
 
 const app = async () => {
   // UI Elements
@@ -55,12 +56,39 @@ const app = async () => {
   const showMeshInput = document.getElementById('show-mesh');
   const timelineDurationInput = document.getElementById('timeline-duration');
 
+  // Coach UI
+  const coachButton = document.createElement('button');
+  coachButton.textContent = "Generate Focus Plan";
+  coachButton.className = "coach-btn"; // Add styling in CSS
+  coachButton.style.cssText = "margin-top: 10px; width: 100%; padding: 8px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; cursor: pointer; border-radius: 4px;";
+  settingsPanel.appendChild(coachButton);
+
+  const coachOutput = document.createElement('div');
+  coachOutput.id = "coach-output";
+  coachOutput.style.cssText = "margin-top: 10px; font-size: 0.8rem; color: #ccc; white-space: pre-wrap;";
+  settingsPanel.appendChild(coachOutput);
+
+  coachButton.addEventListener('click', async () => {
+    coachButton.textContent = "Generating...";
+    coachButton.disabled = true;
+    const result = await generateFocusPlan();
+    coachOutput.textContent = `💡 Insight: ${result.insight}\n\n📅 Plan: ${result.plan}\n\n"${result.quote}"`;
+    coachButton.textContent = "Generate Focus Plan";
+    coachButton.disabled = false;
+  });
+
+
   const camera = new Camera();
   const detector = new FaceDetector();
   const objectDetector = new ObjectDetector();
   const session = new SessionManager();
   const graph = new FocusGraph('focus-graph');
   const timeline = new TimelineGraph('timeline');
+
+  // Save session on close
+  window.addEventListener('beforeunload', async () => {
+    await session.saveSession();
+  });
 
   const settings = {
     showMesh: true,
@@ -76,9 +104,15 @@ const app = async () => {
     settings.showMesh = e.target.checked;
   });
 
+
   timelineDurationInput.addEventListener('change', (e) => {
     const duration = parseInt(e.target.value, 10);
     timeline.setDuration(duration);
+  });
+
+  const sanitySyncToggle = document.getElementById('sanity-sync-toggle');
+  sanitySyncToggle.addEventListener('change', (e) => {
+    session.setSyncEnabled(e.target.checked);
   });
 
   try {
@@ -275,3 +309,34 @@ const updateSW = registerSW({
     console.log('App ready to work offline');
   },
 });
+
+// Debug Helper for Sanity Integration
+import { createSanitySession } from './sanityClient';
+import { vaultSessionData } from './vault';
+
+window.__debugCreateFakeSession = async function () {
+  const fakeSummary = {
+    sessionId: 'debug-session-' + Date.now(),
+    startTime: new Date().toISOString(),
+    endTime: new Date().toISOString(),
+    duration: 10, // minutes
+    score: 80,
+    stats: {
+      focused: 500000,
+      distracted: 50000,
+      phone: 30000,
+      absent: 20000,
+    },
+  };
+
+  const { tokenizedUserId } = await vaultSessionData({
+    sessionId: fakeSummary.sessionId,
+    startTime: Date.now(),
+    endTime: Date.now(),
+    history: [],
+    stats: fakeSummary.stats,
+  });
+
+  const doc = await createSanitySession(fakeSummary, tokenizedUserId);
+  console.log('Debug Sanity session created:', doc);
+};

@@ -61,3 +61,4 @@ All video processing happens locally in your browser. No video data is ever sent
 ## 📄 License
 
 MIT
+# focusBuddy

@@ -1,0 +1,94 @@
+# Project Overview: Focus Tracker
+
+## 1. Project Description
+**Focus Tracker** is a privacy-first, AI-powered web application designed to help users—specifically students—maintain concentration. It uses real-time computer vision running entirely in the browser to detect focus, distractions, phone usage, and absence.
+
+## 2. Technology Stack
+*   **Core Framework**: Vanilla JavaScript (ES Modules)
+*   **Build Tool**: [Vite](https://vitejs.dev/) (Fast development & optimized build)
+*   **AI & Computer Vision**:
+    *   **[TensorFlow.js](https://www.tensorflow.org/js)**: Core ML engine.
+    *   **[@mediapipe/face_mesh](https://www.npmjs.com/package/@mediapipe/face_mesh)**: High-fidelity face landmarks for gaze and head pose detection.
+    *   **[@tensorflow-models/coco-ssd](https://www.npmjs.com/package/@tensorflow-models/coco-ssd)**: Object detection for identifying cell phones.
+*   **PWA (Progressive Web App)**:
+    *   **[vite-plugin-pwa](https://vite-pwa-org.netlify.app/)**: Enables offline functionality and installation.
+*   **Styling**: Vanilla CSS with a custom "Glassmorphism" and "Cyberpunk/Tech" aesthetic.
+*   **Fonts**: [Inter](https://fonts.google.com/specimen/Inter) (Google Fonts).
+
+## 3. Architecture & Components
+The application is modularized into single-responsibility classes:
+
+*   **[main.js](file:///Users/admin/.gemini/antigravity/playground/silver-nova/src/main.js)**: The entry point. Orchestrates the render loop, handles UI updates, and manages the application state.
+*   **[Camera](file:///Users/admin/.gemini/antigravity/playground/silver-nova/src/camera.js#1-33) ([src/camera.js](file:///Users/admin/.gemini/antigravity/playground/silver-nova/src/camera.js))**: Manages the webcam stream, handling permissions and video element setup.
+*   **[FaceDetector](file:///Users/admin/.gemini/antigravity/playground/silver-nova/src/detector.js#5-137) ([src/detector.js](file:///Users/admin/.gemini/antigravity/playground/silver-nova/src/detector.js))**: Loads the Face Mesh model and analyzes keypoints to determine:
+    *   **Gaze/Head Pose**: Is the user looking at the screen?
+    *   **Blinking**: EAR (Eye Aspect Ratio) calculation.
+    *   **Emotions**: Simple surprise detection (mouth openness).
+*   **[ObjectDetector](file:///Users/admin/.gemini/antigravity/playground/silver-nova/src/object-detector.js#4-35) ([src/object-detector.js](file:///Users/admin/.gemini/antigravity/playground/silver-nova/src/object-detector.js))**: Loads the COCO-SSD model to specifically detect "cell phone" objects in the frame.
+*   **[SessionManager](file:///Users/admin/.gemini/antigravity/playground/silver-nova/src/session.js#1-89) ([src/session.js](file:///Users/admin/.gemini/antigravity/playground/silver-nova/src/session.js))**: Tracks the user's state over time. Calculates stats (Focus Time, Score) and maintains the full history log.
+*   **[FocusGraph](file:///Users/admin/.gemini/antigravity/playground/silver-nova/src/graph.js#1-71) ([src/graph.js](file:///Users/admin/.gemini/antigravity/playground/silver-nova/src/graph.js))**: Renders the vertical real-time bar graph on the right.
+*   **[TimelineGraph](file:///Users/admin/.gemini/antigravity/playground/silver-nova/src/timeline.js#1-78) ([src/timeline.js](file:///Users/admin/.gemini/antigravity/playground/silver-nova/src/timeline.js))**: Renders the horizontal history timeline at the top.
+
+## 4. Implemented User Ideas
+This project evolved significantly based on your specific requests. Here is a log of your ideas and their implementation:
+
+### 🎓 Student Focus Features
+*   **Idea**: "Detect when I'm on my phone."
+    *   **Implementation**: Integrated `coco-ssd` to detect cell phones. If a phone is visible, the status turns **Yellow** and "Phone Time" is tracked.
+*   **Idea**: "Detect when I leave the desk."
+    *   **Implementation**: Added **Absence Detection**. If no face is found, the status turns **Grey** ("Absent") and "Absent Time" is tracked.
+*   **Idea**: "Get me back on focus quicker than the 10s alert."
+    *   **Implementation**: Created the **"Quick Nudge"**. After just 3 seconds of distraction, the screen glows **Orange** as a gentle warning before the main alarm.
+*   **Idea**: "Dashboard with specific stats."
+    *   **Implementation**: Upgraded the UI to show a detailed breakdown: Focus Time, Distractions, Phone Time, and Absent Time.
+
+### ⏳ Session Timeline
+*   **Idea**: "See a timeline of my whole session at the top."
+    *   **Implementation**: Built the **Top Timeline Bar**. It visualizes your entire history using color-coded blocks (Green/Red/Yellow/Grey).
+*   **Idea**: "Select the length of the timeline."
+    *   **Implementation**: Added a **Duration Selector** in settings (1h, 2h, 4h, 8h, 24h) to zoom the timeline in or out.
+
+### 🎨 Visuals & Privacy
+*   **Idea**: "Apple-inspired minimalism but with 'Tech' visuals."
+    *   **Implementation**: Created a deep black UI with "Glassmorphism" overlays. Restored the **Face Mesh** wireframe but color-coded it (Green/Red) to show state.
+*   **Idea**: "Remove the scanning animation."
+    *   **Implementation**: Removed the distracting scanning beam and bounding box, keeping only the subtle mesh.
+*   **Idea**: "Privacy is key."
+    *   **Implementation**: Ensured **100% On-Device Processing**. No video data is ever sent to a server.
+
+## 5. How to Recreate This
+To build this application from scratch:
+
+1.  **Initialize Project**:
+    ```bash
+    npm create vite@latest focus-tracker -- --template vanilla
+    cd focus-tracker
+    npm install
+    ```
+
+2.  **Install Dependencies**:
+    ```bash
+    npm install @tensorflow/tfjs @tensorflow-models/face-landmarks-detection @mediapipe/face_mesh @tensorflow-models/coco-ssd vite-plugin-pwa
+    ```
+
+3.  **Configure PWA**:
+    *   Update [vite.config.js](file:///Users/admin/.gemini/antigravity/playground/silver-nova/vite.config.js) with `VitePWA`.
+    *   Add a `manifest.webmanifest` with icons.
+
+4.  **Implement Core Classes**:
+    *   Copy [src/camera.js](file:///Users/admin/.gemini/antigravity/playground/silver-nova/src/camera.js) for webcam handling.
+    *   Copy [src/detector.js](file:///Users/admin/.gemini/antigravity/playground/silver-nova/src/detector.js) for Face Mesh logic.
+    *   Copy [src/object-detector.js](file:///Users/admin/.gemini/antigravity/playground/silver-nova/src/object-detector.js) for Phone detection.
+
+5.  **Build the UI**:
+    *   Use [index.html](file:///Users/admin/.gemini/antigravity/playground/silver-nova/index.html) for the structure (Canvas overlays, Stats panel).
+    *   Use [src/style.css](file:///Users/admin/.gemini/antigravity/playground/silver-nova/src/style.css) for the dark theme and glow effects.
+
+6.  **Wire it Up**:
+    *   In [src/main.js](file:///Users/admin/.gemini/antigravity/playground/silver-nova/src/main.js), initialize the camera and detectors.
+    *   Create a render loop to process video frames -> update state -> draw visuals.
+
+7.  **Run**:
+    ```bash
+    npm run dev
+    ```
